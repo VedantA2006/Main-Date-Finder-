@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Date Finder 💘</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      background: linear-gradient(to bottom, #ffe6f0, #fff0f5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .app-title {
+      position: absolute;
+      top: 10px;
+      width: 100%;
+      text-align: center;
+      font-size: 26px;
+      font-weight: bold;
+      color: #ff3366;
+      z-index: 10;
+    }
+
+    .heart {
+      width: 15px;
+      height: 15px;
+      background-color: red;
+      position: absolute;
+      top: -10px;
+      animation: fall 5s linear infinite;
+      transform: rotate(45deg);
+      clip-path: polygon(50% 0%, 61% 15%, 80% 15%, 100% 35%, 100% 60%, 50% 100%, 0% 60%, 0% 35%, 20% 15%, 39% 15%);
+      opacity: 0.8;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(45deg);
+        opacity: 0;
+      }
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 90%;
+      max-width: 350px;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 15px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.2);
+      z-index: 2;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    h2 {
+      color: #ff3366;
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    input, button {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+
+    button {
+      background-color: #ff3366;
+      color: white;
+      border: none;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background-color: #e62e5c;
+    }
+
+    .progress-bar {
+      width: 100%;
+      background-color: #eee;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 20px;
+      display: none;
+    }
+
+    .progress-bar-fill {
+      height: 20px;
+      width: 0%;
+      background-color: #ff3366;
+      transition: width 0.05s;
+    }
+
+    .final-screen {
+      display: none;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      background: rgba(255, 255, 255, 0.95);
+      height: 100vh;
+      width: 100vw;
+      text-align: center;
+      padding: 20px;
+      position: absolute;
+      z-index: 2;
+    }
+
+    .final-screen img {
+      width: 100%;
+      max-width: 498px;
+      max-height: 262px;
+      border-radius: 10px;
+      object-fit: cover;
+      animation: popUp 0.4s ease-in-out;
+    }
+
+    .caption {
+      font-size: 18px;
+      color: red;
+      margin-bottom: 15px;
+      animation: popUp 0.4s ease-in-out;
+    }
+
+    @keyframes popUp {
+      0% { transform: scale(0.7); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- App Title -->
+  <div class="app-title">Date Finder 💘</div>
+
+  <!-- Falling Hearts Background -->
+  <script>
+    for (let i = 0; i < 30; i++) {
+      let heart = document.createElement("div");
+      heart.className = "heart";
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.animationDuration = (Math.random() * 3 + 3) + "s";
+      document.body.appendChild(heart);
+    }
+  </script>
+
+  <!-- Gender Selection -->
+  <div class="screen active" id="genderScreen">
+    <h2>Are you Male or Female?</h2>
+    <button onclick="selectGender('male')">Male</button>
+    <button onclick="selectGender('female')">Female</button>
+  </div>
+
+  <!-- Details Form -->
+  <div class="screen" id="detailsScreen">
+    <h2>Enter Your Details</h2>
+    <input type="text" id="nickname" placeholder="Your Nickname" />
+    <input type="text" id="area" placeholder="Your Area" />
+    <input type="text" id="city" placeholder="Your City" />
+    <button onclick="startSearch()">Find My Date</button>
+
+    <div class="progress-bar" id="progressBar">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <!-- Final Meme Screen -->
+  <div class="final-screen" id="finalScreen">
+    <div class="caption" id="captionText"></div>
+    <img src="alakh.gif" alt="Alakh Pandey GIF" />
+  </div>
+
+  <script>
+    let selectedGender = "";
+
+    function selectGender(gender) {
+      selectedGender = gender;
+      document.getElementById("genderScreen").classList.remove("active");
+      document.getElementById("detailsScreen").classList.add("active");
+    }
+
+    function startSearch() {
+      const nickname = document.getElementById("nickname").value.trim();
+      const area = document.getElementById("area").value.trim();
+      const city = document.getElementById("city").value.trim();
+
+      if (!nickname || !area || !city) {
+        alert("Please fill in all fields!");
+        return;
+      }
+
+      document.getElementById("progressBar").style.display = "block";
+      let width = 0;
+      const progressFill = document.getElementById("progressFill");
+
+      const interval = setInterval(() => {
+        width += 1;
+        progressFill.style.width = width + "%";
+
+        if (width >= 100) {
+          clearInterval(interval);
+          showFinalScreen();
+        }
+      }, 30);
+    }
+
+    function showFinalScreen() {
+      document.getElementById("detailsScreen").style.display = "none";
+
+      const caption = selectedGender === "male"
+        ? "Bhai, kyu nahi ho rahi padhai? 🤨"
+        : "Bhen, kyu nahi ho rahi padhai? 🤨";
+
+      document.getElementById("captionText").textContent = caption;
+      document.getElementById("finalScreen").style.display = "flex";
+    }
+  </script>
+</body>
+</html>
